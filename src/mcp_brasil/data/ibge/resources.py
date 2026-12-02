@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 
-from .constants import NIVEIS_TERRITORIAIS
+from .constants import NIVEIS_TERRITORIAIS, PAM_METRICAS, PAM_PRODUTOS
 
 # Pre-computed static data (avoids HTTP calls for reference data)
 _ESTADOS = [
@@ -67,3 +67,16 @@ def niveis_territoriais() -> str:
         for k, v in NIVEIS_TERRITORIAIS.items()
     ]
     return json.dumps(data, ensure_ascii=False)
+
+
+def produtos_agro_pam() -> str:
+    """Catálogo de produtos e métricas da Produção Agrícola Municipal (SIDRA 5457)."""
+    payload = {
+        "tabela_sidra": 5457,
+        "metricas": PAM_METRICAS,
+        "produtos": [
+            {"codigo": cod, "nome": nome}
+            for cod, nome in sorted(PAM_PRODUTOS.items(), key=lambda kv: kv[1])
+        ],
+    }
+    return json.dumps(payload, ensure_ascii=False)

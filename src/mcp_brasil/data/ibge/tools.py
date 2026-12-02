@@ -15,7 +15,15 @@ from fastmcp import Context
 from mcp_brasil._shared.formatting import format_number_br, markdown_table, truncate_list
 
 from . import client
-from .constants import AGREGADOS_POPULARES, MALHAS_URL
+from .constants import (
+    AGREGADOS_POPULARES,
+    MALHAS_URL,
+    PAM_ANO_PADRAO,
+    PAM_DEFAULT_LIMIT,
+    PAM_MAX_LIMIT,
+    PAM_METRICAS,
+    PAM_PRODUTOS,
+)
 
 
 async def listar_estados(ctx: Context) -> str:
@@ -305,3 +313,120 @@ async def buscar_cnae(ctx: Context, codigo: str | None = None) -> str:
             lines.append(f"... e mais {len(cnae.atividades) - 15} atividades.")
 
     return "\n".join(lines)
+
+
+async def consultar_agro(
+    ctx: Context,
+    produto: str,
+    ano: str = PAM_ANO_PADRAO,
+    metrica: str = "producao",
+    nivel: str = "estado",
+    localidade: str = "all",
+    limite: int = PAM_DEFAULT_LIMIT,
+) -> str:
+    """Consulta dados da Produção Agrícola Municipal (PAM / IBGE SIDRA).
+
+    Abstrai códigos de tabela, variáveis e classificações da tabela SIDRA 5457
+    (lavouras temporárias e permanentes, série 1974–2025). Retorna ranking
+    ordenado do maior para o menor produtor.
+
+    Métricas disponíveis:
+    - "area_plantada": Área plantada ou destinada à colheita (hectares)
+    - "area_colhida": Área colhida (hectares)
+    - "producao": Quantidade produzida (toneladas)
+    - "rendimento": Rendimento médio da produção (kg/ha)
+    - "valor": Valor da produção (mil reais)
+
+    Args:
+        produto: Nome amigável da cultura (ex: "soja", "milho", "cafe",
+            "cana-de-acucar", "arroz", "feijao", "algodao", "total") ou código SIDRA.
+        ano: Ano de referência ou especificação SIDRA (ex: "2024", "2022|2023", "-3").
+        metrica: Indicador agrícola (padrão: "producao").
+        nivel: Nível territorial: pais, regiao, estado, municipio (padrão: "estado").
+        localidade: Código IBGE da localidade (ex: "51" para MT) ou "all".
+        limite: Número máximo de linhas retornadas (padrão: 30, máximo: 100).
+
+    Returns:
+        Tabela Markdown com ranking de produção agrícola e resumo totalizado.
+    """
+    await ctx.info(f"Consultando IBGE PAM: produto='{produto}', ano={ano}, métrica={metrica}...")
+    try:
+        resultados = await client.consultar_agro(
+            produto=produto,
+            ano=ano,
+            metrica=metrica,
+            nivel=nivel,
+            localidade=localidade,
+        )
+    except ValueError as exc:
+        return f"Parâmetro inválido: {exc}"
+
+    com_valor = [r for r in resultados if r.valor is not None]
+    if not com_valor:
+        return (
+            f"Nenhum dado agrícola encontrado na PAM/IBGE para produto='{produto}', "
+            f"ano='{ano}', nível='{nivel}', localidade='{localidade}'."
+        )
+
+    cap = max(1, min(limite, PAM_MAX_LIMIT))
+    exibidos = com_valor[:cap]
+    primeiro = exibidos[0]
+    metrica_info = PAM_METRICAS[primeiro.metrica]
+    nome_metrica = str(metrica_info["nome"])
+
+    await ctx.info(
+        f"{len(com_valor)} localidades com dados encontrados (exibindo {len(exibidos)})"
+    )
+
+    rows = [
+        (
+            str(idx),
+            r.localidade_nome,
+            r.ano,
+            format_number_br(r.valor, 0 if r.valor.is_integer() else 2)
+            if r.valor is not None
+            else "—",
+        )
+        for idx, r in enumerate(exibidos, start=1)
+    ]
+
+    header = (
+        f"**Produção Agrícola Municipal (IBGE/PAM)** — **{primeiro.produto}**\n"
+        f"- Indicador: {nome_metrica} ({primeiro.unidade})\n"
+        f"- Período: {ano} | Nível: {nivel} | Localidades com registro: {len(com_valor)}\n\n"
+    )
+    table = markdown_table(["#", "Localidade", "Ano", f"Valor ({primeiro.unidade})"], rows)
+    extra = (
+        f"\n\n_Exibindo top {len(exibidos)} de {len(com_valor)} localidades._"
+        if len(com_valor) > len(exibidos)
+        else ""
+    )
+    footer = "\n\nFonte: IBGE — Produção Agrícola Municipal (SIDRA Tabela 5457, dados abertos)."
+    return header + table + extra + footer
+
+
+async def listar_produtos_agro(ctx: Context, busca: str | None = None) -> str:
+    """Lista os 86 produtos agrícolas disponíveis na PAM/IBGE (SIDRA Tabela 5457).
+
+    Útil para descobrir culturas temporárias e permanentes aceitas pela tool
+    ``consultar_agro()``.
+
+    Args:
+        busca: Termo opcional para filtrar produtos (ex: "cafe", "algodao", "milho").
+
+    Returns:
+        Tabela Markdown com códigos SIDRA e nomes oficiais dos produtos.
+    """
+    await ctx.info("Listando produtos agrícolas da PAM/IBGE...")
+    termo = client._normalize_text(busca) if busca else ""
+    itens = [
+        (str(cod), nome)
+        for cod, nome in sorted(PAM_PRODUTOS.items(), key=lambda kv: kv[1])
+        if not termo or termo in client._normalize_text(nome)
+    ]
+
+    if not itens:
+        return f"Nenhum produto agrícola encontrado para o filtro '{busca}'."
+
+    header = f"**Produtos agrícolas PAM/IBGE (Tabela 5457)** — {len(itens)} encontrados:\n\n"
+    return header + markdown_table(["Código SIDRA", "Produto"], itens)
