@@ -327,7 +327,7 @@ async def consultar_agro(
     """Consulta dados da Produção Agrícola Municipal (PAM / IBGE SIDRA).
 
     Abstrai códigos de tabela, variáveis e classificações da tabela SIDRA 5457
-    (lavouras temporárias e permanentes, série 1974–2025). Retorna ranking
+    (lavouras temporárias e permanentes, série 1974-2025). Retorna ranking
     ordenado do maior para o menor produtor.
 
     Métricas disponíveis:

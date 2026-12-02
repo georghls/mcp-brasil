@@ -58,8 +58,7 @@ def _bbox_to_wkt(bbox: str) -> str:
     parts = [p.strip() for p in bbox.split(",")]
     if len(parts) != 4:
         raise ValueError(
-            "Parâmetro bbox inválido. Use 'min_lon,min_lat,max_lon,max_lat' "
-            "(ex: '-65,-10,-55,0')."
+            "Parâmetro bbox inválido. Use 'min_lon,min_lat,max_lon,max_lat' (ex: '-65,-10,-55,0')."
         )
     try:
         min_lon, min_lat, max_lon, max_lat = (float(p) for p in parts)

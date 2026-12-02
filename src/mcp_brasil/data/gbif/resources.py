@@ -19,7 +19,6 @@ def grupos_taxonomicos() -> str:
 def habitats_gbif() -> str:
     """Lista dos filtros de habitat suportados pela feature GBIF."""
     data = [
-        {"habitat": k, "codigo_gbif": v[0], "descricao": v[1]}
-        for k, v in sorted(HABITATS.items())
+        {"habitat": k, "codigo_gbif": v[0], "descricao": v[1]} for k, v in sorted(HABITATS.items())
     ]
     return json.dumps(data, ensure_ascii=False)

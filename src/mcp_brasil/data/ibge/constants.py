@@ -44,7 +44,7 @@ AGREGADOS_POPULARES: dict[str, dict[str, int | str]] = {
 }
 
 # --- Produção Agrícola Municipal (PAM / SIDRA Tabela 5457) ---
-# Tabela 5457 unifica lavouras temporárias (1612) e permanentes (1613), 1974–2025.
+# Tabela 5457 unifica lavouras temporárias (1612) e permanentes (1613), 1974-2025.
 PAM_AGREGADO_ID = 5457
 PAM_CLASSIFICACAO_PRODUTO = 782
 PAM_ANO_PADRAO = "2024"
