@@ -281,7 +281,7 @@ Este documento descreve, fonte por fonte, a licença declarada e as restrições
 
 ### 8.1. `ibge` — Instituto Brasileiro de Geografia e Estatística
 
-- **Origem**: IBGE
+- **Origem**: IBGE (Localidades, Censo, Agregados SIDRA — incluindo PAM Tabela 5457 de Produção Agrícola Municipal)
 - **Licença**: dados abertos com atribuição; uso comercial permitido em quase todos os datasets
 - **Atenção**: alguns dados (como mapas do Atlas) têm proteção autoral específica
 
@@ -301,8 +301,9 @@ Este documento descreve, fonte por fonte, a licença declarada e as restrições
 
 ### 10.1. `inpe` — INPE (queimadas, desmatamento)
 
-- **Origem**: Instituto Nacional de Pesquisas Espaciais
-- **Licença**: dados abertos; atribuição
+- **Origem**: Instituto Nacional de Pesquisas Espaciais — Programa Queimadas (`dataserver-coids.inpe.br`) e TerraBrasilis GeoServer OGC WFS (`terrabrasilis.dpi.inpe.br/geoserver`)
+- **Licença**: dados abertos públicos (LAI / Política de Dados Abertos do INPE); atribuição obrigatória
+- **Limitações**: arquivos diários de queimadas cobrem janela móvel recente (~30 dias); períodos mais antigos utilizam CSVs/ZIPs mensais ou anuais. O sistema DETER cobre Amazônia Legal e Cerrado; o PRODES cobre todos os 6 biomas brasileiros.
 
 ### 10.2. `ana` — Agência Nacional de Águas
 
@@ -313,6 +314,21 @@ Este documento descreve, fonte por fonte, a licença declarada e as restrições
 
 - **Origem**: Instituto Brasileiro do Meio Ambiente
 - **Licença**: open data; atribuição
+
+### 10.4. `gbif` — Global Biodiversity Information Facility (fauna e biodiversidade)
+
+- **Origem**: GBIF (`https://api.gbif.org/v1`) — infraestrutura internacional de dados abertos de biodiversidade com publicadores brasileiros (SiBBr, ICMBio, herbários, museus e ciência cidadã)
+- **Licença**: **CC0 1.0**, **CC BY 4.0** ou **CC BY-NC 4.0** (varia por dataset publicador; a GBIF Backbone Taxonomy é CC BY 4.0)
+- **Reuso comercial**: depende do dataset específico da ocorrência (datasets CC BY-NC restringem uso comercial)
+- **Atribuição**: obrigatória conforme [GBIF Citation Guidelines](https://www.gbif.org/citation-guidelines)
+- **Limitações**: a Search API destina-se a consultas interativas paginadas (máx. 100 registros por chamada na tool), não a bulk downloads.
+
+### 10.5. `funai` — Fundação Nacional dos Povos Indígenas (Terras Indígenas e Aldeias)
+
+- **Origem**: FUNAI — GeoServer oficial (`https://geoserver.funai.gov.br/geoserver/Funai/wfs`)
+- **Licença**: dados públicos oficiais (Lei de Acesso à Informação — Lei 12.527/2011 / INDE); atribuição obrigatória à FUNAI
+- **Observação técnica (TLS)**: o servidor utiliza cadeia ICP-Brasil; ambientes sem certificados raiz ICP-Brasil instalados podem requerer configuração de bundle CA (`MCP_BRASIL_FUNAI_CA_BUNDLE`).
+- **Cuidado ético/LGPD**: dados de aldeias indígenas (`Funai:aldeias_pontos`) envolvem comunidades vulneráveis; **vedado** uso para contato não autorizado, assédio, invasão territorial ou fins que coloquem povos indígenas em risco (inclusive povos isolados/de recente contato).
 
 ---
 

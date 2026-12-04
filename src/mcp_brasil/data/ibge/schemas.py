@@ -104,3 +104,16 @@ class CnaeSecao(BaseModel):
 
     id: str
     descricao: str
+
+
+class ProducaoAgricola(BaseModel):
+    """Registro da Produção Agrícola Municipal (IBGE SIDRA/PAM — Tabela 5457)."""
+
+    localidade_id: str
+    localidade_nome: str
+    produto: str
+    ano: str
+    metrica: str
+    unidade: str
+    valor: float | None = None
+    valor_bruto: str = ""

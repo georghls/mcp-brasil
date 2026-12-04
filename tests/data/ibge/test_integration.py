@@ -30,6 +30,8 @@ class TestToolsRegistered:
                 "listar_pesquisas",
                 "obter_malha",
                 "buscar_cnae",
+                "consultar_agro",
+                "listar_produtos_agro",
             }
             assert expected.issubset(names), f"Missing: {expected - names}"
 
@@ -51,6 +53,7 @@ class TestResourcesRegistered:
                 "data://estados",
                 "data://regioes",
                 "data://niveis-territoriais",
+                "data://produtos-agro",
             }
             assert expected.issubset(uris), f"Missing: {expected - uris}"
 

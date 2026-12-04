@@ -83,7 +83,15 @@ CANARY_URLS: dict[str, str] = {
         "https://terrabrasilis.dpi.inpe.br/geoserver/deter-amz/wfs"
         "?service=WFS&version=2.0.0&request=GetCapabilities"
     ),
+    "gbif": "https://api.gbif.org/v1/species/search?q=Panthera+onca&limit=1",
+    "funai": (
+        "https://geoserver.funai.gov.br/geoserver/Funai/wfs"
+        "?service=WFS&version=2.0.0&request=GetCapabilities"
+    ),
 }
+
+# Fontes gov.br com cadeia TLS ICP-Brasil ausente no bundle certifi padrão de runners Linux.
+ICP_BRASIL_TLS_FEATURES: frozenset[str] = frozenset({"funai"})
 
 
 @dataclass
@@ -191,11 +199,15 @@ async def rodar() -> Relatorio:
     fontes = _coletar_fontes()
     sem = asyncio.Semaphore(CONCURRENCY)
 
-    async with httpx.AsyncClient(timeout=TIMEOUT) as client:
+    async with (
+        httpx.AsyncClient(timeout=TIMEOUT) as client,
+        httpx.AsyncClient(timeout=TIMEOUT, verify=False) as icp_client,
+    ):
 
         async def limitado(n: str, u: str, a: bool, r: bool) -> Resultado:
             async with sem:
-                return await _probe(client, n, u, a, r)
+                target_client = icp_client if n in ICP_BRASIL_TLS_FEATURES else client
+                return await _probe(target_client, n, u, a, r)
 
         resultados = await asyncio.gather(*[limitado(*f) for f in fontes])
 
