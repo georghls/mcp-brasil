@@ -172,7 +172,15 @@ async def _resolver_taxon_key(especie: str) -> int | None:
         params={"name": especie.strip(), "kingdom": "Animalia"},
     )
     usage_key = data.get("usageKey")
-    return int(usage_key) if usage_key is not None else None
+    match_type = str(data.get("matchType") or "").upper()
+    rank = str(data.get("rank") or "").upper()
+    if usage_key is None or match_type == "NONE":
+        return None
+    # Passing kingdom="Animalia" makes GBIF fall back to Animalia (key=1,
+    # matchType="HIGHERRANK", rank="KINGDOM") when a species name does not exist.
+    if match_type == "HIGHERRANK" and rank == "KINGDOM" and int(usage_key) == 1:
+        return None
+    return int(usage_key)
 
 
 async def buscar_ocorrencias(
@@ -204,6 +212,8 @@ async def buscar_ocorrencias(
     resolved_key = taxon_key
     if resolved_key is None and especie:
         resolved_key = await _resolver_taxon_key(especie)
+        if resolved_key is None:
+            return ResultadoOcorrencias(total=0, ocorrencias=[])
     if resolved_key is None and grupo:
         resolved_key = _resolve_grupo_key(grupo)
     if resolved_key is None:

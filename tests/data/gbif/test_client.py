@@ -158,3 +158,25 @@ class TestBuscarOcorrencias:
     async def test_invalid_bbox_raises(self) -> None:
         with pytest.raises(ValueError, match="bbox inválido"):
             await client.buscar_ocorrencias(taxon_key=5219426, bbox="-50,-10,-60,0")
+
+    @pytest.mark.asyncio
+    @respx.mock
+    async def test_unknown_species_returns_empty_instead_of_animalia(self) -> None:
+        respx.get(SPECIES_MATCH_URL).mock(
+            return_value=httpx.Response(
+                200,
+                json={
+                    "usageKey": 1,
+                    "scientificName": "Animalia",
+                    "rank": "KINGDOM",
+                    "matchType": "HIGHERRANK",
+                },
+            )
+        )
+        occ_route = respx.get(OCCURRENCE_SEARCH_URL).mock(
+            return_value=httpx.Response(200, json={"count": 999999, "results": []})
+        )
+        res = await client.buscar_ocorrencias(especie="EspecieInexistenteXYZ")
+        assert res.total == 0
+        assert res.ocorrencias == []
+        assert occ_route.call_count == 0

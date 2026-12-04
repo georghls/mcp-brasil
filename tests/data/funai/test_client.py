@@ -141,3 +141,16 @@ class TestBuscarAldeias:
 
         req_url = str(route.calls[0].request.url)
         assert "Amazonas" in req_url
+
+
+class TestTlsVerify:
+    def test_tls_verify_env_resolution(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.delenv("MCP_BRASIL_FUNAI_CA_BUNDLE", raising=False)
+        monkeypatch.delenv("MCP_BRASIL_FUNAI_VERIFY_SSL", raising=False)
+        assert client._get_tls_verify() is True
+
+        monkeypatch.setenv("MCP_BRASIL_FUNAI_VERIFY_SSL", "false")
+        assert client._get_tls_verify() is False
+
+        monkeypatch.setenv("MCP_BRASIL_FUNAI_CA_BUNDLE", "/etc/ssl/icp-brasil.pem")
+        assert client._get_tls_verify() == "/etc/ssl/icp-brasil.pem"

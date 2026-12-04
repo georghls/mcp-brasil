@@ -105,6 +105,7 @@ async def _wfs_get_feature(
         FUNAI_WFS_URL,
         params=params,
         timeout=WFS_TIMEOUT_SECONDS,
+        verify=_get_tls_verify(),
     )
     return data if isinstance(data, dict) else {}
 
